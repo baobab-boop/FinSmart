@@ -1,0 +1,121 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Kind {
+  expense
+  income
+}
+
+enum Source {
+  manual
+  imported
+}
+
+model User {
+  id             String          @id @default(uuid())
+  email          String          @unique
+  passwordHash   String
+  displayName    String          @default("")
+  openingBalance Int             @default(0)
+  onboardingDone Boolean        @default(false)
+  demo           Boolean         @default(false)
+  createdAt      DateTime        @default(now())
+  sessions       Session[]
+  resets         PasswordReset[]
+  transactions   Transaction[]
+  imports        ImportBatch[]
+  limits         BudgetVersion[]
+  goals          Goal[]
+}
+
+model Session {
+  hash      String   @id
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  @@index([userId])
+}
+
+model PasswordReset {
+  hash      String    @id
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  usedAt    DateTime?
+  @@index([userId])
+}
+
+model Transaction {
+  id         String       @id @default(uuid())
+  userId     String
+  user       User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date       DateTime     @db.Date
+  type       Kind
+  amount     Int
+  categoryId String
+  description String      @default("")
+  source     Source       @default(manual)
+  requestKey String?
+  batchId    String?
+  batch      ImportBatch? @relation(fields: [batchId], references: [id], onDelete: SetNull)
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+  @@index([userId, date])
+  @@unique([userId, requestKey])
+}
+
+model ImportBatch {
+  id          String        @id @default(uuid())
+  userId      String
+  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sessionHash String
+  fileName    String
+  preview     Json?
+  result      Json?
+  createdAt   DateTime      @default(now())
+  operations  Transaction[]
+  @@index([userId, createdAt])
+}
+
+model BudgetVersion {
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  categoryId String
+  month      String
+  amount     Int?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  @@id([userId, categoryId, month])
+  @@index([userId, month])
+}
+
+model Goal {
+  id            String         @id @default(uuid())
+  userId        String
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title         String
+  target        Int
+  initialSaved  Int
+  deadline      DateTime       @db.Date
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  contributions Contribution[]
+  @@index([userId])
+}
+
+model Contribution {
+  id         String   @id @default(uuid())
+  goalId     String
+  goal       Goal     @relation(fields: [goalId], references: [id], onDelete: Cascade)
+  date       DateTime @db.Date
+  amount     Int
+  comment    String   @default("")
+  createdAt  DateTime @default(now())
+  @@index([goalId, date])
+}

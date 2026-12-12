@@ -1,0 +1,14 @@
+{
+  "name": "finsmart",
+  "private": true,
+  "workspaces": ["apps/api", "apps/web"],
+  "engines": {"node": ">=22.12"},
+  "scripts": {
+    "dev": "concurrently -k -n api,web \"npm run dev -w @finsmart/api\" \"npm run dev -w @finsmart/web\"",
+    "build": "npm run build -w @finsmart/api && npm run build -w @finsmart/web",
+    "db:migrate": "npm run db:migrate -w @finsmart/api",
+    "db:generate": "npm run db:generate -w @finsmart/api",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "devDependencies": {"concurrently": "^9.2.0", "typescript": "^5.9.3", "@types/node": "^22.15.0"}
+}

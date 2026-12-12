@@ -1,0 +1,22 @@
+{
+  "name": "@finsmart/api",
+  "private": true,
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env --watch -r ts-node/register src/main.ts",
+    "build": "prisma generate && tsc",
+    "start": "node --env-file-if-exists=.env dist/main.js",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate deploy"
+  },
+  "dependencies": {
+    "@nestjs/common": "^11.1.0",
+    "@nestjs/core": "^11.1.0",
+    "@nestjs/platform-express": "^11.1.0",
+    "@prisma/client": "6.19.0",
+    "csv-parse": "^6.1.0",
+    "nodemailer": "^7.0.11",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2"
+  },
+  "devDependencies": {"@types/express": "^5.0.0", "@types/nodemailer": "^7.0.0", "prisma": "6.19.0", "ts-node": "^10.9.2"}
+}
